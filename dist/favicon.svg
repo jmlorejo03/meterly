@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <style>
+    .dial, .needle { stroke: #1F4FD8 }
+    .pivot { fill: #1F4FD8 }
+    @media (prefers-color-scheme: dark) {
+      .dial, .needle { stroke: #7EA2FF }
+      .pivot { fill: #7EA2FF }
+    }
+  </style>
+  <path class="dial" d="M23.13 76.87A38 38 0 0 1 50 12" stroke-width="6" stroke-linecap="round" stroke-dasharray="4 5"/>
+  <path class="dial" d="M50 12A38 38 0 0 1 76.87 76.87" stroke-width="6" stroke-linecap="round"/>
+  <path class="needle" d="M50 50 72.5 31.5" stroke-width="6" stroke-linecap="round"/>
+  <circle class="pivot" cx="50" cy="50" r="6.5"/>
+</svg>

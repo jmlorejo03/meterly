@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0e1116">
+    <title>Meterly — Philippine electricity and water bill estimator</title>
+    <meta name="description" content="Estimate your Philippine household electricity and water bills. Free, no login, and saved only on your device.">
+    <link rel="canonical" href="https://meterly.jmlorejo.studio/">
+    <link rel="icon" type="image/png" sizes="256x256" href="/meterly-app-icon.png">
+    <link rel="sitemap" type="application/xml" href="/sitemap.xml">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://meterly.jmlorejo.studio/">
+    <meta property="og:title" content="Meterly — know where your monthly bills go">
+    <meta property="og:description" content="Estimate your monthly kuryente and tubig bill. Your numbers stay on your device.">
+    <meta property="og:image" content="https://meterly.jmlorejo.studio/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Meterly — know where your monthly bills go">
+    <meta name="twitter:description" content="Estimate your monthly kuryente and tubig bill. Your numbers stay on your device.">
+    <meta name="twitter:image" content="https://meterly.jmlorejo.studio/og-image.png">
+    <script>
+      try {
+        const light = JSON.parse(localStorage.getItem('meterly') || '{}').light
+        if (light) {
+          document.documentElement.classList.add('light')
+        }
+      } catch (error) {
+        console.warn('Meterly could not read the saved theme preference.', error)
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
