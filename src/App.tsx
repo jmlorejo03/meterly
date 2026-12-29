@@ -8,6 +8,7 @@ import { createSampleHousehold } from './components/sampleHousehold'
 import { Card } from './components/ui'
 import { Brand } from './components/Brand'
 import { MascotTipBanner, MASCOT_TIP_STORAGE_KEY } from './components/MascotTipBanner'
+import { SummaryTipStack } from './components/SummaryTipStack'
 import { selectRelevantTips } from './lib/tipsEngine'
 
 type Tab = 'electricity' | 'water' | 'summary'
@@ -58,6 +59,16 @@ function AppContent() {
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([])
   const monthlyTotal = electricity(s).bill + water(s).bill
   const relevantTips = selectRelevantTips({ state: s })
+  const sessionTip = relevantTips.electricTip.priority >= relevantTips.waterTip.priority
+    ? relevantTips.electricTip
+    : relevantTips.waterTip
+  const summaryTips = relevantTips.hasElectricInput && relevantTips.hasWaterInput
+    ? [relevantTips.electricTip, relevantTips.waterTip]
+    : relevantTips.hasElectricInput
+      ? [relevantTips.electricTip]
+      : relevantTips.hasWaterInput
+        ? [relevantTips.waterTip]
+        : [sessionTip]
 
   useEffect(() => {
     document.documentElement.classList.toggle('light', s.light)
@@ -111,9 +122,12 @@ function AppContent() {
   return <main className="app-shell" data-active-tab={tab}>
     <header className="site-header">
       <Brand href="/app#electricity" />
-      <div className="header-actions">
-        <div className="monthly-pill"><span>MONTHLY</span><strong className="num">{peso(monthlyTotal)}</strong></div>
-        <button type="button" className="icon-btn theme-toggle" aria-label={s.light ? 'Switch to dark theme' : 'Switch to light theme'} onClick={() => set({ light: !s.light })}>
+      <div className="header-actions min-w-0 shrink-0">
+        <div className="monthly-pill min-w-0 max-w-[9.5rem] sm:max-w-none">
+          <span className="shrink-0">MONTHLY</span>
+          <strong className="num min-w-0 truncate tabular-nums">{peso(monthlyTotal)}</strong>
+        </div>
+        <button type="button" className="icon-btn theme-toggle shrink-0" aria-label={s.light ? 'Switch to dark theme' : 'Switch to light theme'} onClick={() => set({ light: !s.light })}>
           {s.light ? <Moon size={17} /> : <Sun size={17} />}
         </button>
       </div>
@@ -145,14 +159,16 @@ function AppContent() {
     <section id="active-panel" role="tabpanel" aria-labelledby={`${tab}-tab`} tabIndex={0} className="panel">
       {tab === 'electricity' ? <Electricity s={s} set={set} /> : tab === 'water' ? <Water s={s} set={set} /> : <Summary s={s} onNavigate={selectTab} />}
       <AboutEstimates reset={reset} />
-      {tab !== 'summary' && <section className="mascot-tip-section" aria-label={`${tab === 'electricity' ? 'Electricity' : 'Water'} tip`}>
-        <MascotTipBanner
-          tip={tab === 'electricity' ? relevantTips.electricTip : relevantTips.waterTip}
-          mascot={tab}
-          scope={tab}
-          onNavigate={selectTab}
-        />
-      </section>}
+      <section className="mascot-tip-section" aria-label={tab === 'summary' ? 'Summary tips' : `${tab === 'electricity' ? 'Electricity' : 'Water'} tip`}>
+        {tab === 'summary'
+          ? <SummaryTipStack tips={summaryTips} onNavigate={selectTab} />
+          : <MascotTipBanner
+            tip={tab === 'electricity' ? relevantTips.electricTip : relevantTips.waterTip}
+            mascot={tab}
+            scope={tab}
+            onNavigate={selectTab}
+          />}
+      </section>
     </section>
 
     <footer className="site-footer">

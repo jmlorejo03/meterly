@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { electricityCost, electricityKwh, meterKwh } from './calculations'
 import { customWaterBill, waterBill, type Period, type Provider } from './tariffs'
-import { initial, restoreState } from './state'
+import { habitM3, initial, restoreState } from './state'
 
 const closeTo = (actual: number, expected: number) => expect(Math.abs(actual - expected)).toBeLessThanOrEqual(0.5)
 
@@ -39,6 +39,66 @@ describe('water tariff calculations', () => {
     ['maynilad', 'jan2027', 10, 199.70],
   ] as [Provider, Period, number, number][])('matches the %s %s %s m³ sample', (provider, period, usage, expected) => {
     closeTo(waterBill(provider, period, usage).total, expected)
+  })
+
+  describe('household water habit estimates', () => {
+    it('distinguishes an approximate shower from a tabo bath', () => {
+      const shower = {
+        ...initial,
+        wMode: 'habit' as const,
+        bathMethod: 'shower' as const,
+        showers: 1,
+        minutes: 5,
+        laundry: 0,
+        dishes: 0,
+        flushes: 0,
+      }
+
+      expect(habitM3(shower)).toBeCloseTo(1.35)
+      expect(habitM3({ ...shower, bathMethod: 'tabo' })).toBeCloseTo(0.54)
+    })
+
+    it.each([
+      [3.5, 0.105],
+      [6, 0.18],
+      [9, 0.27],
+    ])('uses %s liters per flush for a daily household flush', (flushLitres, expectedM3) => {
+      const state = {
+        ...initial,
+        showers: 0,
+        minutes: 0,
+        laundry: 0,
+        dishes: 0,
+        flushes: 1,
+        flushLitres,
+      }
+
+      expect(habitM3(state)).toBeCloseTo(expectedM3)
+    })
+
+    it('restores supported bathing and flush assumptions and ignores invalid flush values', () => {
+      expect(restoreState({ bathMethod: 'tabo', flushLitres: 3.5 })).toMatchObject({
+        bathMethod: 'tabo',
+        flushLitres: 3.5,
+      })
+      expect(restoreState({ bathMethod: 'unknown', flushLitres: 4 })).toMatchObject({
+        bathMethod: initial.bathMethod,
+        flushLitres: initial.flushLitres,
+      })
+    })
+
+    it('uses the approximate dish and laundry liter assumptions in the monthly estimate', () => {
+      const state = {
+        ...initial,
+        showers: 0,
+        minutes: 0,
+        laundry: 1,
+        dishes: 2,
+        flushes: 0,
+      }
+
+      expect(habitM3(state)).toBeCloseTo((2 * 8 * 30 + 100 * 4.33) / 1000)
+    })
   })
 
   describe('saved state recovery', () => {

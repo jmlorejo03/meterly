@@ -2,6 +2,49 @@ export type TipLanguage = 'en' | 'taglish'
 export type TipTab = 'electricity' | 'water' | 'summary'
 export type TipCopy = { en: string; taglish: string }
 
+export const UTILITY_SAVING_IDEAS: Record<'electricity' | 'water', TipCopy[]> = {
+  electricity: [
+    {
+      en: 'Try the aircon at 25°C with an electric fan for air circulation; it may help the compressor run less.',
+      taglish: 'Subukan ang aircon sa 25°C kasabay ng electric fan para umikot ang hangin; maaaring makatulong para hindi laging tumakbo ang compressor.',
+    },
+    {
+      en: 'Use a sleep timer overnight if it fits your routine.',
+      taglish: 'Kung bagay sa routine ninyo, gumamit ng sleep timer sa aircon sa gabi.',
+    },
+    {
+      en: 'Defrost the fridge when needed, check the door seals, and keep the coils clean.',
+      taglish: 'Mag-defrost ng ref kung kailangan, tingnan ang door seals, at panatilihing malinis ang coils.',
+    },
+    {
+      en: 'Batch ironing and laundry when convenient to avoid repeated high-heat runs.',
+      taglish: 'Pagsabay-sabayin ang plantsa at laundry kapag convenient para iwas paulit-ulit na high-heat use.',
+    },
+    {
+      en: 'Switch off unused CR or room lights, and unplug idle chargers when practical.',
+      taglish: 'Patayin ang ilaw sa CR o kuwartong walang tao, at tanggalin ang charger kapag hindi ginagamit.',
+    },
+  ],
+  water: [
+    {
+      en: 'Check the toilet flap and faucets for silent leaks or slow drips.',
+      taglish: 'Silipin kung may silent leak sa toilet flap o patak sa gripo.',
+    },
+    {
+      en: 'Run full laundry loads; reuse final-rinse water for CR flushing or cleaning where suitable.',
+      taglish: 'Maglaba kapag puno na ang load; puwedeng gamitin ang final-rinse water sa CR o paglilinis kung angkop.',
+    },
+    {
+      en: 'Turn off the tap while brushing your teeth or soaping up.',
+      taglish: 'Patayin muna ang gripo habang nagsisipilyo o nagsasabon.',
+    },
+    {
+      en: 'Read the water meter weekly and note the number to catch sudden spikes early.',
+      taglish: 'Basahin at itala ang water meter kada linggo para mapansin agad kung biglang tumaas.',
+    },
+  ],
+}
+
 export type UtilityTip = {
   id: string
   utility: 'electricity' | 'water'
@@ -35,8 +78,8 @@ export const UTILITY_TIPS = {
       utility: 'electricity',
       title: { en: 'Cooling takes a big share of this estimate', taglish: 'Malaki ang share ng cooling sa estimate mo' },
       message: {
-        en: 'Fans and air-conditioning make up a large share of your listed use. If it works for you, try easing up on aircon hours or turning off CR lights when nobody is using them.',
-        taglish: 'Malaki ang share ng fans at aircon sa kuryente mo. Kung okay sa inyo, bawasan nang kaunti ang aircon hours o patayin ang ilaw sa CR kapag walang gumagamit.',
+        en: 'Fans and air-conditioning make up a large share of your listed use. Try 25°C with a fan for circulation, or a sleep timer overnight if it suits your routine.',
+        taglish: 'Malaki ang share ng fans at aircon sa estimate mo. Subukan ang 25°C na may fan para umikot ang hangin, o sleep timer sa gabi kung swak sa routine ninyo.',
       },
       ctaLabel: { en: 'View full summary', taglish: 'Tingnan ang summary' },
       targetTab: 'summary',
@@ -110,8 +153,8 @@ export const UTILITY_TIPS = {
       utility: 'water',
       title: { en: 'You are close to the next water bracket', taglish: 'Malapit ka na sa next water bracket' },
       message: {
-        en: 'You are within 1 m³ of the next listed bracket. A quick leak check before your next reading may be worthwhile.',
-        taglish: 'Nasa loob ka ng 1 m³ sa next listed bracket. Baka magandang mag-check muna ng tagas bago ang susunod na reading.',
+        en: 'You are within 1 m³ of the next listed bracket. Check the toilet flap and faucets for silent leaks before your next reading.',
+        taglish: 'Nasa loob ka ng 1 m³ sa next listed bracket. Bago ang next reading, silipin kung may silent leak sa toilet flap o gripo.',
       },
       ctaLabel: { en: 'View full summary', taglish: 'Tingnan ang summary' },
       targetTab: 'summary',
@@ -122,8 +165,8 @@ export const UTILITY_TIPS = {
       utility: 'water',
       title: { en: 'Take a look at this month’s water use', taglish: 'Silipin ang water use ngayong buwan' },
       message: {
-        en: 'Your estimate is at least 20 m³. Comparing readings and checking for a slow leak or running toilet can help explain the total.',
-        taglish: 'Nasa 20 m³ pataas ang estimate mo. Makakatulong i-compare ang readings at silipin kung may tagas o tuloy-tuloy na agos sa inidoro.',
+        en: 'Your estimate is at least 20 m³. Compare readings, check for a slow leak, and try full laundry loads with suitable rinse-water reuse.',
+        taglish: 'Nasa 20 m³ pataas ang estimate mo. I-compare ang readings, tingnan kung may tagas, at mag-full laundry load; puwede ring i-reuse ang final rinse water kung angkop.',
       },
       ctaLabel: { en: 'View full summary', taglish: 'Tingnan ang summary' },
       targetTab: 'summary',

@@ -21,6 +21,8 @@ describe('summary mascot tip layout', () => {
     expect(markup).toContain('class="mascot-tip mascot-tip--electricity mascot-tip--compact"')
     expect(markup.match(/class="mascot-tip(?:\s|")/g) ?? []).toHaveLength(1)
     expect(markup).toContain('aria-live="polite"')
+    expect(markup).toContain('Top Saving Ideas')
+    expect(markup).toContain('25°C')
   })
 
   it('renders two full-width tip rows instead of a side-by-side layout', () => {
@@ -36,5 +38,6 @@ describe('summary mascot tip layout', () => {
     expect(markup).toContain('/brand/watt.png')
     expect(markup).toContain('/brand/drop.png')
     expect(markup).toContain('aria-live="polite"')
+    expect(markup).toContain('final-rinse')
   })
 })

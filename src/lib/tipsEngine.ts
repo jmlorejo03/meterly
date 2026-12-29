@@ -57,14 +57,14 @@ export function selectRelevantTips({ state }: TipsInput): RelevantTips {
     : coolingShare >= COOLING_SHARE_THRESHOLD
       ? withMessage(
         UTILITY_TIPS.electricity.coolingShare,
-        `Cooling makes up about ${Math.round(coolingShare * 100)}% of your listed use (${coolingUsage.toFixed(1)} kWh/month). If it works for you, try easing up on aircon hours or turning off CR lights when nobody is using them.`,
-        `Mga ${Math.round(coolingShare * 100)}% ng listed use mo ay cooling (${coolingUsage.toFixed(1)} kWh/month). Kung okay sa inyo, bawasan nang kaunti ang aircon hours o patayin ang ilaw sa CR kapag walang gumagamit.`,
+        `Cooling makes up about ${Math.round(coolingShare * 100)}% of your listed use (${coolingUsage.toFixed(1)} kWh/month). Try 25°C with a fan for circulation; a sleep timer can help overnight if it fits your routine.`,
+        `Mga ${Math.round(coolingShare * 100)}% ng listed use mo ay cooling (${coolingUsage.toFixed(1)} kWh/month). Subukan ang 25°C na may fan para umikot ang hangin; puwedeng gumamit ng sleep timer sa gabi kung swak sa routine ninyo.`,
       )
       : largestAppliance && largestApplianceShare >= COOLING_SHARE_THRESHOLD
         ? withMessage(
           UTILITY_TIPS.electricity.applianceShare,
-          `${largestAppliance.name} makes up about ${Math.round(largestApplianceShare * 100)}% of listed electricity use (${largestAppliance.usage.toFixed(1)} kWh/month). Check whether its hours and wattage match your routine.`,
-          `Mga ${Math.round(largestApplianceShare * 100)}% ng listed electricity use mo ay galing sa ${largestAppliance.name} (${largestAppliance.usage.toFixed(1)} kWh/month). Silipin kung tugma sa routine ninyo ang hours at wattage nito.`,
+          `${largestAppliance.name} makes up about ${Math.round(largestApplianceShare * 100)}% of listed electricity use (${largestAppliance.usage.toFixed(1)} kWh/month). Check whether its hours and wattage match your routine${largestAppliance.name.toLowerCase().includes('refrigerator') ? ', and check the door seals and coils' : '; batching heavy ironing or laundry may also fit your schedule'}.`,
+          `Mga ${Math.round(largestApplianceShare * 100)}% ng listed electricity use mo ay galing sa ${largestAppliance.name} (${largestAppliance.usage.toFixed(1)} kWh/month). Silipin kung tugma sa routine ninyo ang hours at wattage nito${largestAppliance.name.toLowerCase().includes('refrigerator') ? ', pati ang door seals at coils' : '; puwedeng pagsabay-sabayin ang plantsa o laundry kapag convenient'}.`,
         )
       : electric.bill >= 3000 || electric.usage >= 200
         ? withMessage(
@@ -93,19 +93,19 @@ export function selectRelevantTips({ state }: TipsInput): RelevantTips {
       nextTier - waterEstimate.usage <= NEAR_TIER_DISTANCE_M3
       ? withMessage(
         UTILITY_TIPS.water.nearNextTier,
-        `At ${waterEstimate.usage.toFixed(1)} m³, you are about ${(nextTier - waterEstimate.usage).toFixed(1)} m³ from the next listed bracket. A quick leak check before your next reading may be worthwhile.`,
-        `${waterEstimate.usage.toFixed(1)} m³ ang estimate mo—mga ${(nextTier - waterEstimate.usage).toFixed(1)} m³ na lang bago ang next listed bracket. Baka magandang mag-check ng tagas bago ang susunod na reading.`,
+        `At ${waterEstimate.usage.toFixed(1)} m³, you are about ${(nextTier - waterEstimate.usage).toFixed(1)} m³ from the next listed bracket. Check the toilet flap and faucets for silent leaks before your next reading.`,
+        `${waterEstimate.usage.toFixed(1)} m³ ang estimate mo—mga ${(nextTier - waterEstimate.usage).toFixed(1)} m³ na lang bago ang next listed bracket. Silipin kung may silent leak sa toilet flap o gripo bago ang susunod na reading.`,
       )
       : waterEstimate.usage >= HIGH_WATER_USAGE_M3
         ? withMessage(
           UTILITY_TIPS.water.highUsage,
-          `Your estimate is ${waterEstimate.usage.toFixed(1)} m³ this month. Comparing readings and checking for a slow leak or running toilet can help explain the total.`,
-          `${waterEstimate.usage.toFixed(1)} m³ ang estimate mo ngayong buwan. Makakatulong i-compare ang readings at silipin kung may tagas o tuloy-tuloy na agos sa inidoro.`,
+          `Your estimate is ${waterEstimate.usage.toFixed(1)} m³ this month. Compare readings, check for a slow toilet or faucet leak, and run full laundry loads when practical.`,
+          `${waterEstimate.usage.toFixed(1)} m³ ang estimate mo ngayong buwan. I-compare ang readings, tingnan kung may mabagal na tagas sa inidoro o gripo, at mag-full laundry load kapag kaya.`,
         )
         : withMessage(
           UTILITY_TIPS.water.computedEstimate,
-          `Your monthly estimate is ${waterEstimate.usage.toFixed(1)} m³ and ${peso(waterEstimate.bill)}. It is based on the readings or habits entered; compare with your next bill when it arrives.`,
-          `${waterEstimate.usage.toFixed(1)} m³ at ${peso(waterEstimate.bill)} ang monthly estimate. Base ito sa readings o habits na inilagay mo; puwede mong i-compare sa susunod na bill.`,
+          `Your monthly estimate is ${waterEstimate.usage.toFixed(1)} m³ and ${peso(waterEstimate.bill)}. It is based on the readings or habits entered; turning off the tap while brushing and checking the meter weekly are simple ways to keep an eye on use.`,
+          `${waterEstimate.usage.toFixed(1)} m³ at ${peso(waterEstimate.bill)} ang monthly estimate. Base ito sa readings o habits na nilagay mo; puwedeng patayin ang gripo habang nagsisipilyo at silipin ang meter kada linggo.`,
         )
 
   return { electricTip, waterTip, hasElectricInput, hasWaterInput }

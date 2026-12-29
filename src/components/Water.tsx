@@ -1,4 +1,4 @@
-import { WATER_HABIT_INPUTS } from '../data/habits'
+import { TOILET_FLUSH_OPTIONS, WATER_HABIT_INPUTS } from '../data/habits'
 import { water, peso, type Set, type State } from '../lib/state'
 import { Card, KpiStrip, NumberField, SegmentedControl, Slider } from './ui'
 
@@ -79,15 +79,34 @@ export default function Water({ s, set }: { s: State; set: Set }) {
         : <Card className="space-y-4">
           <div>
             <h2 className="font-semibold">Household water habits</h2>
-            <p className="mt-1 text-xs text-mute">Typical use assumptions are shown with each control. Adjust these to fit your home.</p>
+            <p className="mt-1 text-xs text-mute">Approximate habit estimates; actual liters vary by fixture, machine, and routine.</p>
           </div>
-          {WATER_HABIT_INPUTS.map(input => <Slider
+          <div className="water-habit-settings">
+            <div>
+              <div className="eyebrow mb-2">BATHING METHOD</div>
+              <SegmentedControl
+                value={s.bathMethod}
+                options={[['shower', 'Shower'], ['tabo', 'Tabo bath']]}
+                on={bathMethod => set({ bathMethod })}
+                label="Bathing method"
+              />
+            </div>
+            <label className="water-flush-select">
+              <span className="eyebrow">TOILET FLUSH TYPE</span>
+              <select value={s.flushLitres} onChange={event => set({ flushLitres: Number(event.currentTarget.value) })}>
+                {TOILET_FLUSH_OPTIONS.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
+              </select>
+            </label>
+          </div>
+          {WATER_HABIT_INPUTS
+            .filter(input => s.bathMethod !== 'tabo' || input.key !== 'minutes')
+            .map(input => <Slider
             key={input.key}
             label={input.label}
             value={s[input.key]}
             max={input.max}
             step={1}
-            detail={`${input.unit} · ${input.assumption}`}
+            detail={`${input.unit} · ${input.key === 'showers' && s.bathMethod === 'tabo' ? 'about 18 L per tabo bath' : input.key === 'flushes' ? `${s.flushLitres} L per flush` : input.assumption}`}
             onChange={value => updateHabit(input.key, value)}
           />)}
         </Card>}

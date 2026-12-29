@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { ArrowRight, Droplets, Zap } from 'lucide-react'
-import type { TipLanguage, TipTab, UtilityTip } from '../data/utilityTips'
+import { UTILITY_SAVING_IDEAS, type TipLanguage, type TipTab, type UtilityTip } from '../data/utilityTips'
 
 export const MASCOT_TIP_STORAGE_KEY = 'meterly-mascot-tips-v1'
 
@@ -44,7 +44,7 @@ export function MascotTipBanner({
   const dismissId = `${scope}:${tip.id}`
   const dismissed = dismissible && dismissedTips.includes(dismissId)
   const bannerId = `mascot-tip-${scope}-${mascot}`
-  const badgeText = badge ?? (mascot === 'electricity' ? 'Watt tip' : 'Drop tip')
+  const badgeText = badge ?? (mascot === 'electricity' ? 'Bolt' : 'Drop')
   const toggleDismissal = () => {
     const next = dismissed
       ? dismissedTips.filter(key => key !== dismissId)
@@ -81,7 +81,7 @@ export function MascotTipBanner({
           ? <Zap size={compact ? 24 : 30} strokeWidth={1.8} />
           : <Droplets size={compact ? 24 : 30} strokeWidth={1.8} />
         : mascot === 'electricity'
-          ? <img src="/brand/watt.png" alt="Watt, Meterly’s electricity mascot" onError={() => setFailedMascot('electricity')} />
+          ? <img src="/brand/watt.png" alt="Bolt, Meterly’s electricity mascot" onError={() => setFailedMascot('electricity')} />
           : <img src="/brand/drop.png" alt="Drop, Meterly’s water mascot" onError={() => setFailedMascot('water')} />}
     </div>
     <div className="mascot-tip-copy">
@@ -91,6 +91,12 @@ export function MascotTipBanner({
       </div>
       <h2>{tip.title[language]}</h2>
       <p>{tip.message[language]}</p>
+      <div className="mascot-tip-ideas">
+        <h3>Top Saving Ideas</h3>
+        <ul>
+          {UTILITY_SAVING_IDEAS[mascot].map(idea => <li key={idea.en}>{idea[language]}</li>)}
+        </ul>
+      </div>
       <div className="mascot-tip-actions">
         <button type="button" className="mascot-tip-cta" onClick={() => onNavigate(tip.targetTab)}>
           {tip.ctaLabel[language]}<ArrowRight size={16} className="h-4 w-4 shrink-0" aria-hidden="true" />

@@ -3,6 +3,7 @@ import { BatteryCharging, CircleHelp, CookingPot, Fan, Monitor, Plus, RotateCcw,
 import { APPLIANCE_CATEGORIES, APPLIANCE_PRESETS } from '../data/appliances'
 import { electricity, kwh, peso, type Appliance, type Set, type State } from '../lib/state'
 import { createSampleHousehold } from './sampleHousehold'
+import { HouseholdProfilePicker } from './HouseholdProfilePicker'
 import { Button, Card, EmptyState, KpiStrip, NumberField, SegmentedControl, Slider } from './ui'
 
 const ApplianceChart = lazy(() => import('./ApplianceChart'))
@@ -64,6 +65,7 @@ export default function Electricity({ s, set }: { s: State; set: Set }) {
 
   return <div className="electricity-layout">
     <div className="electricity-workspace">
+      <HouseholdProfilePicker profileId={s.profileId} set={set} />
       <Card className="space-y-3">
         <div className="flex items-end gap-3">
           <div className="min-w-0 flex-1">

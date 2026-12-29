@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { UTILITY_SAVING_IDEAS } from '../data/utilityTips'
 import { initial, type Appliance, type State } from './state'
 import { selectRelevantTips } from './tipsEngine'
 
@@ -32,7 +33,7 @@ describe('context-aware utility tips', () => {
 
     expect(selectRelevantTips({ state: active }).electricTip.id).toBe('electricity-what-if-savings')
     expect(selectRelevantTips({ state: inactive }).electricTip.id).toBe('electricity-high-cooling-share')
-    expect(selectRelevantTips({ state: inactive }).electricTip.message.taglish).toContain('ilaw sa CR')
+    expect(selectRelevantTips({ state: inactive }).electricTip.message.taglish).toContain('25°C')
   })
 
   it('uses the high electricity bill tip for meter readings above the threshold', () => {
@@ -71,7 +72,9 @@ describe('context-aware utility tips', () => {
 
     expect(selectRelevantTips({ state: nearTier }).waterTip.id).toBe('water-near-next-tier')
     expect(selectRelevantTips({ state: nearTier }).waterTip.message.taglish).toContain('0.5 m³')
+    expect(selectRelevantTips({ state: nearTier }).waterTip.message.taglish).toContain('toilet flap')
     expect(selectRelevantTips({ state: highUse }).waterTip.id).toBe('water-high-monthly-usage')
+    expect(selectRelevantTips({ state: highUse }).waterTip.message.en).toContain('full laundry loads')
   })
 
   it('returns utility-specific fallbacks when there is no entered usage', () => {
@@ -108,5 +111,23 @@ describe('context-aware utility tips', () => {
 
     expect(tips.hasWaterInput).toBe(true)
     expect(tips.waterTip.id).toBe('water-computed-estimate')
+  })
+
+  it('offers practical electricity and water saving ideas without zero-use advice', () => {
+    const electricityIdeas = UTILITY_SAVING_IDEAS.electricity.map(idea => idea.taglish).join(' ')
+    const waterIdeas = UTILITY_SAVING_IDEAS.water.map(idea => idea.taglish).join(' ')
+
+    expect(UTILITY_SAVING_IDEAS.electricity).toHaveLength(5)
+    expect(electricityIdeas).toContain('25°C')
+    expect(electricityIdeas).toContain('sleep timer')
+    expect(electricityIdeas).toContain('door seals')
+    expect(electricityIdeas).toContain('plantsa')
+    expect(electricityIdeas).toContain('charger')
+    expect(UTILITY_SAVING_IDEAS.water).toHaveLength(4)
+    expect(waterIdeas).toContain('toilet flap')
+    expect(waterIdeas).toContain('final-rinse')
+    expect(waterIdeas).toContain('nagsisipilyo')
+    expect(waterIdeas).toContain('water meter')
+    expect(electricityIdeas.toLowerCase()).not.toContain('itigil ang paggamit ng fan')
   })
 })

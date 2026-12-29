@@ -1,35 +1,106 @@
-import { useEffect } from 'react'
-import { ArrowRight, Droplets, Equal, Moon, Sun, Zap } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { ArrowRight, Droplets, Moon, Sun, Zap } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { electricity, peso, useStored, water } from '../lib/state'
+import { BATH_METHODS } from '../data/habits'
+import { electricityCost, electricityKwh } from '../lib/calculations'
+import { habitM3, peso, type State, useStored } from '../lib/state'
+import { customWaterBill, waterBill as calculateWaterBill } from '../lib/tariffs'
 import { Brand } from './Brand'
 import { Card } from './ui'
 
-function EstimateRow({ label, usage, unit, bill, icon }: {
+const GAUGE_CIRCUMFERENCE = 2 * Math.PI * 45
+const PREVIEW_ELECTRICITY_MAX = 700
+const PREVIEW_WATER_MAX = 30
+
+type PreviewFigures = {
+  people: number
+  electricityKwh: number
+  electricityBill: number
+  waterM3: number
+  waterBill: number
+  total: number
+}
+
+export function calculatePreview(householdSize: number, state: State): PreviewFigures {
+  const people = Number.isFinite(householdSize)
+    ? Math.max(1, Math.min(6, Math.round(householdSize)))
+    : 3
+  const electricityUsage = electricityKwh({
+    quantity: people,
+    watts: 1000,
+    hoursPerDay: 3.5,
+    daysPerMonth: 30,
+  })
+  const waterState: State = {
+    ...state,
+    bathMethod: BATH_METHODS[0].value,
+    flushLitres: 6,
+    showers: people,
+    minutes: 6,
+    laundry: people * 2,
+    dishes: people * 5,
+    flushes: people * 4,
+  }
+  const waterUsage = habitM3(waterState)
+  const electricityBill = electricityCost(electricityUsage, state.rate)
+  const waterBill = state.provider === 'custom'
+    ? customWaterBill(waterUsage, state.flat).total
+    : calculateWaterBill(state.provider, state.period, waterUsage, state.sewered).total
+
+  return {
+    people,
+    electricityKwh: electricityUsage,
+    electricityBill,
+    waterM3: waterUsage,
+    waterBill,
+    total: electricityBill + waterBill,
+  }
+}
+
+function MeterGauge({ label, value, unit, bill, max, icon, kind }: {
   label: string
-  usage?: number | null
-  unit?: string
-  bill: string
+  value: number
+  unit: string
+  bill: number
+  max: number
   icon: ReactNode
+  kind: 'electricity' | 'water'
 }) {
-  return <div className={`landing-estimate-row ${label === 'Combined total' ? 'landing-estimate-row-total' : ''}`}>
-    <span className="landing-estimate-icon" aria-hidden="true">{icon}</span>
-    <span className="landing-estimate-copy">
+  const progress = Math.max(0, Math.min(1, value / max))
+  const dashOffset = GAUGE_CIRCUMFERENCE * (1 - progress)
+
+  return <figure
+    className={`landing-meter landing-meter--${kind}`}
+    aria-label={`${label}: ${value.toFixed(1)} ${unit} per month, ${peso(bill)} estimated monthly`}
+  >
+    <div className="landing-meter-dial" aria-hidden="true">
+      <svg viewBox="0 0 112 112">
+        <circle className="landing-meter-track" cx="56" cy="56" r="45" />
+        <circle
+          className="landing-meter-progress"
+          cx="56"
+          cy="56"
+          r="45"
+          style={{ strokeDasharray: GAUGE_CIRCUMFERENCE, strokeDashoffset: dashOffset }}
+        />
+      </svg>
+      <div className="landing-meter-reading">
+        <span className="landing-meter-icon">{icon}</span>
+        <strong className="num">{value.toFixed(1)}</strong>
+        <span>{unit}/mo</span>
+      </div>
+    </div>
+    <figcaption>
       <strong>{label}</strong>
-      {usage !== undefined && <span className={usage === null ? '' : 'num'}>{usage === null ? 'No usage entered' : `${usage.toFixed(1)} ${unit}`}</span>}
-    </span>
-    <strong className={`num landing-estimate-value ${label === 'Combined total' ? 'landing-estimate-combined' : ''}`}>{bill}</strong>
-  </div>
+      <span className="num">{peso(bill)}/mo</span>
+    </figcaption>
+  </figure>
 }
 
 export default function LandingPage() {
   const [s, set, storageError] = useStored()
-  const electric = electricity(s)
-  const waterResult = water(s)
-  const hasElectricity = electric.usage > 0 || electric.bill > 0
-  const hasWater = waterResult.usage > 0 || waterResult.bill > 0
-  const hasEstimate = hasElectricity || hasWater
-  const total = electric.bill + waterResult.bill
+  const [householdSize, setHouseholdSize] = useState(3)
+  const preview = calculatePreview(householdSize, s)
   const periodLabel = s.period === 'dec2026' ? 'Dec 2026' : 'Jan 2027'
   const waterContext = s.provider === 'custom'
     ? `Custom · ₱${s.flat.toFixed(2)}/m³`
@@ -61,33 +132,77 @@ export default function LandingPage() {
       <section className="landing-hero" aria-labelledby="landing-title">
         <div className="landing-copy">
           <p className="landing-kicker">Philippines · Electricity &amp; Water</p>
-          <h1 id="landing-title">Monthly electricity and water estimates.</h1>
-          <p className="landing-lede">Estimate electricity from appliances or meter readings, and water from local tariffs or household habits.</p>
-          <div className="landing-rate-strip" aria-label="Current estimate rates">
-            <span>Electricity ref. <strong className="num">₱{s.rate.toLocaleString('en-PH', { minimumFractionDigits: 4, maximumFractionDigits: 4 })}/kWh</strong></span>
-            <span>Water <strong>{waterContext}</strong></span>
-          </div>
+          <h1 id="landing-title">A clearer read on your monthly bills.</h1>
+          <p className="landing-lede">Explore a quick household estimate, then fine-tune it with your appliances, meter readings, or water habits.</p>
           <div className="landing-hero-actions">
             <a className="button button--primary" href="/app#electricity">
-              Start estimating <ArrowRight size={16} aria-hidden="true" />
+              Start with your own numbers <ArrowRight size={16} aria-hidden="true" />
             </a>
           </div>
           <p className="landing-privacy">Your entries stay in this browser.</p>
         </div>
 
-        <Card className="landing-estimate" aria-labelledby="estimate-title">
-          <div className="landing-estimate-heading">
-            <h2 id="estimate-title">Monthly estimate</h2>
+        <Card className="landing-preview" aria-labelledby="preview-title">
+          <div className="landing-preview-heading">
+            <div>
+              <p className="landing-preview-kicker">A small, adjustable example</p>
+              <h2 id="preview-title">Quick preview</h2>
+            </div>
+            <span className="landing-preview-mark" aria-hidden="true">01 / 02</span>
           </div>
-          <div className="landing-estimate-rows">
-            <EstimateRow label="Electricity" usage={hasElectricity ? electric.usage : null} unit="kWh" bill={hasElectricity ? peso(electric.bill) : '—'} icon={<Zap size={17} />} />
-            <EstimateRow label="Water" usage={hasWater ? waterResult.usage : null} unit="m³" bill={hasWater ? peso(waterResult.bill) : '—'} icon={<Droplets size={17} />} />
-            <EstimateRow label="Combined total" bill={peso(total)} icon={<Equal size={17} />} />
+
+          <div className="landing-preview-control">
+            <div className="landing-preview-control-label">
+              <label htmlFor="preview-household-size">Household size</label>
+              <output htmlFor="preview-household-size" aria-live="polite">
+                {preview.people} {preview.people === 1 ? 'person' : 'people'}
+              </output>
+            </div>
+            <input
+              id="preview-household-size"
+              type="range"
+              min="1"
+              max="6"
+              step="1"
+              value={householdSize}
+              onChange={event => setHouseholdSize(Number(event.currentTarget.value))}
+              aria-label="Quick preview household size"
+              className="landing-preview-slider"
+            />
+            <div className="landing-preview-range-labels" aria-hidden="true"><span>1 person</span><span>6 people</span></div>
           </div>
-          <p className="landing-estimate-status">
-            {hasEstimate ? 'Showing saved usage from this device.' : <>No saved estimates. <a href="/app?sample=home#electricity">Load sample home</a></>}
+
+          <div className="landing-meter-grid" aria-label="Illustrative monthly usage estimates">
+            <MeterGauge
+              kind="electricity"
+              label="Electricity"
+              value={preview.electricityKwh}
+              unit="kWh"
+              bill={preview.electricityBill}
+              max={PREVIEW_ELECTRICITY_MAX}
+              icon={<Zap size={15} strokeWidth={2} />}
+            />
+            <MeterGauge
+              kind="water"
+              label="Water"
+              value={preview.waterM3}
+              unit="m³"
+              bill={preview.waterBill}
+              max={PREVIEW_WATER_MAX}
+              icon={<Droplets size={15} strokeWidth={2} />}
+            />
+          </div>
+
+          <div className="landing-preview-total">
+            <span>Estimated monthly total</span>
+            <strong className="num" aria-live="polite">{peso(preview.total)}</strong>
+          </div>
+          <p className="landing-preview-note">
+            Illustrative baseline: about 105 kWh and 4.4 m³ per person/month · {waterContext}; electricity at ₱{s.rate.toFixed(4)}/kWh. Preview changes do not edit saved data.
           </p>
-          <p className="landing-estimate-note">Planning estimate only; check your latest bill for the amount due.</p>
+          <a className="button button--primary landing-preview-cta" href="/app#electricity">
+            Open full calculator <ArrowRight size={16} aria-hidden="true" />
+          </a>
         </Card>
       </section>
 
