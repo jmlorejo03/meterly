@@ -71,7 +71,7 @@ export function MascotTipBanner({
 
   return <section
     id={bannerId}
-    className={`mascot-tip ${compact ? 'mascot-tip--compact' : ''}`}
+    className={`mascot-tip mascot-tip--${mascot} ${compact ? 'mascot-tip--compact' : ''}`}
     aria-live="polite"
     aria-atomic="true"
   >

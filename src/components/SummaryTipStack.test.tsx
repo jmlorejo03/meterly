@@ -18,7 +18,7 @@ describe('summary mascot tip layout', () => {
     )
 
     expect(markup).toContain('class="summary-tip-stack" data-tip-count="1"')
-    expect(markup).toContain('class="mascot-tip mascot-tip--compact"')
+    expect(markup).toContain('class="mascot-tip mascot-tip--electricity mascot-tip--compact"')
     expect(markup.match(/class="mascot-tip(?:\s|")/g) ?? []).toHaveLength(1)
     expect(markup).toContain('aria-live="polite"')
   })

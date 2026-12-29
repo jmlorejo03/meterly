@@ -108,7 +108,7 @@ function AppContent() {
     }
   }
 
-  return <main className="app-shell">
+  return <main className="app-shell" data-active-tab={tab}>
     <header className="site-header">
       <Brand href="/app#electricity" />
       <div className="header-actions">

@@ -20,7 +20,7 @@ export default function ApplianceChart({ data, period }: { data: ChartItem[]; pe
         <XAxis type="number" hide />
         <YAxis type="category" dataKey="label" width={140} tick={{ fill: 'var(--mute)', fontSize: 11 }} />
         <Tooltip
-          cursor={{ fill: 'color-mix(in srgb, var(--action) 8%, transparent)' }}
+          cursor={{ fill: 'color-mix(in srgb, var(--action-fill) 8%, transparent)' }}
           content={({ active, payload }) => {
             const item = payload?.[0]?.payload as ChartItem | undefined
             if (!active || !item) return null
@@ -35,8 +35,8 @@ export default function ApplianceChart({ data, period }: { data: ChartItem[]; pe
         />
         <Bar dataKey="cost" radius={[0, 5, 5, 0]} isAnimationActive animationDuration={280}>
           {data.map((item, index) => <Cell key={`${item.label}-${index}`} fill={index === 0
-            ? 'var(--action)'
-            : 'color-mix(in srgb, var(--action) 32%, var(--muted))'} />)}
+            ? 'var(--action-fill)'
+            : 'color-mix(in srgb, var(--action-fill) 32%, var(--muted))'} />)}
         </Bar>
       </BarChart>
     </ResponsiveContainer>

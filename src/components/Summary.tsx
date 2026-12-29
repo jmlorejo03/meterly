@@ -62,12 +62,12 @@ export default function Summary({ s, onNavigate }: { s: State; onNavigate: (tab:
   return <div className="summary-layout">
     <SummaryTipStack tips={summaryTips} onNavigate={onNavigate} />
     {(hasElectricity || hasWater) && <section className={`summary-comparison ${hasElectricity && hasWater ? 'grid grid-cols-2' : 'grid grid-cols-1'}`}>
-      {hasElectricity && <Card>
+      {hasElectricity && <Card className="summary-utility summary-utility--electricity">
         <div className="eyebrow">ELECTRICITY</div>
         <div className="num mt-1 text-xl font-semibold">{peso(electric.bill)}</div>
         <p className="mt-1 text-xs text-mute"><span className="num">{electric.usage.toFixed(1)} kWh</span> / month</p>
       </Card>}
-      {hasWater && <Card>
+      {hasWater && <Card className="summary-utility summary-utility--water">
         <div className="eyebrow">WATER</div>
         <div className="num mt-1 text-xl font-semibold">{peso(waterResult.bill)}</div>
         <p className="mt-1 text-xs text-mute"><span className="num">{waterResult.usage.toFixed(1)} m³</span> / month</p>
